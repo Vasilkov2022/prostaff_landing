@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ПРОстафф — геймификация мотивации для пекарен и кофеен</title>
+  <meta name="description" content="ПРОстафф — мобильное приложение для мотивации сотрудников ПиК: задачи, баллы, уровни, награды, рейтинг точек и новости." />
+  <style>
+    :root{
+      /* Тёплая “булочная” палитра (похожа на ваши скрины) */
+      --bg: #cfae9f;
+      --panel: #f3e3da;
+      --panel-2: #efe0d8;
+      --text: #171312;
+      --muted: rgba(23,19,18,.72);
+
+      --accent: #d7b35a;     /* мягкое золото */
+      --accent-2:#c98b52;    /* карамель */
+      --good: #2bb673;
+      --bad: #ff4d4d;
+
+      --shadow: 0 18px 40px rgba(0,0,0,.12);
+      --shadow-soft: 0 12px 24px rgba(0,0,0,.10);
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+
+      --max: 1280px;
+    }
+
+
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255,255,255,.24), transparent 60%),
+        radial-gradient(900px 700px at 80% 0%, rgba(255,255,255,.14), transparent 55%),
+        linear-gradient(180deg, #d3b3a5, var(--bg));
+    }
+
+    a{color:inherit}
+    .wrap{max-width:var(--max); margin:0 auto; padding:24px 18px 80px;}
+    .nav{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(207,174,159,.68);
+      border-bottom:1px solid rgba(255,255,255,.22);
+    }
+    .nav-inner{
+      max-width:var(--max);
+      margin:0 auto;
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:800; letter-spacing:.2px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), #f0d28a);
+      box-shadow: var(--shadow-soft);
+      display:grid; place-items:center;
+      border:1px solid rgba(0,0,0,.08);
+    }
+    .logo span{font-size:18px}
+    .nav-links{
+      flex: 1 1 0;
+      min-width: 0;
+      display:flex;
+      gap:14px;
+      flex-wrap:nowrap;
+      white-space:nowrap;
+      overflow-x:auto;
+      -webkit-overflow-scrolling: touch;
+      font-size:14px;
+      color:var(--muted);
+    }
+    .nav-links::-webkit-scrollbar{display:none}
+    .nav-links a{
+      text-decoration:none;
+      padding:8px 10px;
+      border-radius:999px;
+      transition:.2s ease;
+    }
+    .nav-links a:hover{background:rgba(255,255,255,.22); color:var(--text)}
+    .cta{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:nowrap;
+      white-space:nowrap;
+    }
+    .btn{
+      border:none; cursor:pointer;
+      padding:10px 14px;
+      border-radius:999px;
+      font-weight:700;
+      transition:.2s ease;
+      text-decoration:none;
+      display:inline-flex; align-items:center; gap:8px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.10);
+    }
+    .btn-primary{
+      background: linear-gradient(135deg, var(--accent), #f0d28a);
+      color: #20180f;
+    }
+    .btn-primary:hover{transform: translateY(-1px)}
+    .btn-ghost{
+      background: rgba(255,255,255,.20);
+      border:1px solid rgba(255,255,255,.24);
+      color: var(--text);
+      box-shadow:none;
+    }
+    .btn-ghost:hover{background: rgba(255,255,255,.28)}
+
+    /* Hero */
+    .hero{
+      margin-top:20px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .hero{grid-template-columns:1fr; }
+    }
+
+    .card{
+      background: rgba(243,227,218,.78);
+      border:1px solid rgba(255,255,255,.35);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+    .hero-left{padding:28px}
+    .kicker{
+      display:inline-flex;
+      align-items:center; gap:8px;
+      font-weight:800;
+      background: rgba(255,255,255,.30);
+      border:1px solid rgba(255,255,255,.38);
+      padding:8px 12px;
+      border-radius:999px;
+      color: rgba(23,19,18,.86);
+    }
+    .kicker .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--good);
+      box-shadow: 0 0 0 6px rgba(43,182,115,.15);
+    }
+    h1{
+      margin:14px 0 10px;
+      font-size:44px;
+      line-height:1.05;
+      letter-spacing:-.8px;
+    }
+    @media (max-width: 520px){
+      h1{font-size:36px}
+    }
+    .sub{
+      color: var(--muted);
+      font-size:16px;
+      line-height:1.5;
+      margin:0 0 16px;
+      max-width: 58ch;
+    }
+    .hero-pills{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top:12px;
+    }
+    .pill{
+      background: rgba(255,255,255,.24);
+      border:1px solid rgba(255,255,255,.32);
+      padding:10px 12px;
+      border-radius: 999px;
+      font-weight:700;
+      font-size:14px;
+    }
+
+    .hero-right{
+      padding:18px;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      gap:12px;
+    }
+    .phone{
+      background: rgba(255,255,255,.25);
+      border:1px solid rgba(255,255,255,.34);
+      border-radius: var(--radius-xl);
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      align-items:stretch;
+      min-height: 280px;
+    }
+
+	    @media (max-width: 800px){
+	      .phone{grid-template-columns:1fr}
+	    }
+    .shot{
+      border-radius: 18px;
+      overflow:hidden;
+      background: rgba(0,0,0,.06);
+      border:1px solid rgba(0,0,0,.06);
+      display:flex;
+      flex-direction:column;
+    }
+    .shot .img{
+      flex:1 1 auto;
+      min-height:0;
+      overflow:hidden;
+    }
+	    .shot .img img{
+	      width:100%;
+	      height:calc(100% + 70px);
+	      object-fit:cover;
+	      transform: translateY(-35px);
+	      display:block;
+	    }
+    .shot .cap{
+      padding:10px 10px 12px;
+      font-weight:800;
+      font-size:13px;
+      color: rgba(23,19,18,.86);
+      background: rgba(255,255,255,.46);
+      border-top: 1px solid rgba(0,0,0,.06);
+    }
+
+    .mini-stats{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 920px){
+      .mini-stats{grid-template-columns:1fr}
+    }
+    .stat{
+      background: rgba(255,255,255,.22);
+      border:1px solid rgba(255,255,255,.30);
+      border-radius: var(--radius-lg);
+      padding:14px;
+    }
+    .stat b{display:block; font-size:18px}
+    .stat span{color: var(--muted); font-weight:600; font-size:13px}
+
+    /* Sections */
+    section{margin-top:18px}
+    .section-head{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+      margin:26px 4px 14px;
+    }
+    h2{
+      margin:0;
+      font-size:28px;
+      letter-spacing:-.3px;
+    }
+    .hint{
+      margin:0;
+      color:var(--muted);
+      font-weight:600;
+      font-size:14px;
+      max-width: 60ch;
+    }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      .grid-3{grid-template-columns:1fr}
+    }
+    .feat{
+      padding:18px;
+      border-radius: var(--radius-xl);
+      background: rgba(243,227,218,.72);
+      border:1px solid rgba(255,255,255,.34);
+      box-shadow: var(--shadow-soft);
+    }
+    .feat .ic{
+      width:44px; height:44px; border-radius:16px;
+      background: rgba(255,255,255,.34);
+      border:1px solid rgba(255,255,255,.36);
+      display:grid; place-items:center;
+      margin-bottom:10px;
+      font-size:20px;
+    }
+    .feat h3{margin:0 0 6px; font-size:18px}
+	    .feat p{margin:0; color:var(--muted); line-height:1.5; font-weight:600}
+
+	    /* Screenshots + descriptions */
+	    .shots-grid{
+	      display:grid;
+	      grid-template-columns: 1fr 1fr;
+	      gap:14px;
+	    }
+	    @media (max-width: 920px){
+	      .shots-grid{grid-template-columns:1fr}
+	    }
+	    .shot-card{
+	      padding:14px;
+	      border-radius: var(--radius-xl);
+	      background: rgba(243,227,218,.72);
+	      border:1px solid rgba(255,255,255,.34);
+	      box-shadow: var(--shadow-soft);
+	      display:grid;
+	      grid-template-columns: 280px 1fr;
+	      gap:14px;
+	      align-items:center;
+	    }
+    @media (max-width: 520px){
+      .shot-card{grid-template-columns:1fr}
+    }
+
+		    .shot-card .img{
+		      border-radius: 20px;
+		      overflow:hidden;
+		      background: rgba(0,0,0,.06);
+		      border:1px solid rgba(0,0,0,.06);
+	        width: 100%;
+		      height: 530px;
+		    }
+	    .shot-card .img img{width:100%; height:calc(100% + 66px); object-fit:cover; transform: translateY(-33px); display:block}
+	    .shot-card h3{margin:0 0 8px; font-size:18px}
+	    .shot-card ul{margin:0; padding-left:18px; color:var(--muted); font-weight:650; line-height:1.55}
+	    .tagrow{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+	    .tag{
+      font-size:12px; font-weight:800;
+      background: rgba(255,255,255,.26);
+      border:1px solid rgba(255,255,255,.34);
+      padding:6px 10px;
+      border-radius:999px;
+      color: rgba(23,19,18,.86);
+    }
+
+    /* Roles block */
+    .roles{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){ .roles{grid-template-columns:1fr} }
+    .role{
+      padding:18px;
+      border-radius: var(--radius-xl);
+      background: rgba(243,227,218,.72);
+      border:1px solid rgba(255,255,255,.34);
+      box-shadow: var(--shadow-soft);
+    }
+    .role h3{margin:0 0 8px}
+    .role p{margin:0 0 10px; color:var(--muted); font-weight:650; line-height:1.55}
+    .role li{margin:6px 0}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      font-weight:900;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.26);
+      border:1px solid rgba(255,255,255,.34);
+      margin-bottom:10px;
+    }
+
+    /* How it works */
+    .steps{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:12px;
+    }
+    @media (max-width: 920px){ .steps{grid-template-columns:1fr 1fr} }
+    @media (max-width: 520px){ .steps{grid-template-columns:1fr} }
+    .step{
+      padding:16px;
+      border-radius: var(--radius-xl);
+      background: rgba(243,227,218,.72);
+      border:1px solid rgba(255,255,255,.34);
+      box-shadow: var(--shadow-soft);
+    }
+    .step .n{
+      width:34px; height:34px; border-radius: 14px;
+      display:grid; place-items:center;
+      background: rgba(255,255,255,.34);
+      border:1px solid rgba(255,255,255,.38);
+      font-weight:900;
+      margin-bottom:10px;
+    }
+    .step h4{margin:0 0 6px}
+    .step p{margin:0; color:var(--muted); font-weight:650; line-height:1.5}
+
+    /* CTA footer */
+    .big-cta{
+      margin-top:18px;
+      padding:22px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, rgba(243,227,218,.82), rgba(255,255,255,.30));
+      border:1px solid rgba(255,255,255,.38);
+      box-shadow: var(--shadow);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; flex-wrap:wrap;
+    }
+    .big-cta h3{margin:0; font-size:22px}
+    .big-cta p{margin:6px 0 0; color:var(--muted); font-weight:650; max-width:68ch}
+    .footer{
+      margin-top:18px;
+      color: rgba(23,19,18,.70);
+      font-weight:650;
+      font-size:13px;
+      padding: 10px 4px 0;
+    }
+    .footer a{color: rgba(23,19,18,.85)}
+    .sep{height:1px; background: rgba(255,255,255,.22); margin:10px 0}
+
+    /* Small helper */
+    .sr-only{position:absolute; left:-9999px}
+  </style>
+</head>
+
+<body>
+  <!-- Sticky nav -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>🥐</span></div>
+        <div>ПРОстафф</div>
+      </div>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#features">Функции</a>
+        <a href="#screens">Скриншоты</a>
+        <a href="#roles">Роли</a>
+        <a href="#how">Как работает</a>
+        <a href="#cta">Запросить демо</a>
+      </nav>
+
+      <div class="cta">
+        <a class="btn btn-ghost" href="#screens">Смотреть интерфейс</a>
+        <a class="btn btn-primary" href="#cta">Получить презентацию →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="card hero-left">
+        <div class="kicker"><span class="dot"></span> Геймификация для пекарен и кофеен</div>
+        <h1>Мотивация сотрудников через задачи, баллы и награды</h1>
+        <p class="sub">
+          ПРОстафф помогает вовлекать персонал в ежедневные обязанности: выдавайте задачи,
+          начисляйте баллы, развивайте уровни и соревнуйте точки в рейтинге — чтобы повысить
+          продуктивность и снизить текучку.
+        </p>
+
+        <div class="cta" style="margin-top:8px;">
+          <a class="btn btn-primary" href="#cta">Запросить демо</a>
+          <a class="btn btn-ghost" href="#features">Посмотреть функции</a>
+        </div>
+
+        <div class="hero-pills" aria-label="Ключевые модули">
+          <div class="pill">✅ Ежедневные задачи</div>
+          <div class="pill">🏆 Рейтинг точек</div>
+          <div class="pill">🎁 Награды за уровни</div>
+          <div class="pill">📰 Новости и объявления</div>
+          <div class="pill">💬 Чат с ЛПР</div>
+        </div>
+      </div>
+
+	      <div class="card hero-right">
+	        <div class="phone" aria-label="Превью экранов">
+	          <!-- Замените src на ваши скрины -->
+	          <div class="shot">
+	            <div class="img">
+	              <img src="images/screen-tasks.png" alt="Экран задач: выполнено/не выполнено, баллы" />
+	            </div>
+	            <div class="cap">Задачи и баллы</div>
+	          </div>
+	          <div class="shot">
+	            <div class="img">
+	              <img src="images/screen-rating.png" alt="Экран рейтинга и турнирной таблицы точек" />
+	            </div>
+	            <div class="cap">Рейтинг и таблица</div>
+	          </div>
+	        </div>
+
+        <div class="mini-stats" aria-label="Коротко о системе">
+          <div class="stat"><b>10 уровней</b><span>рост без сброса баллов</span></div>
+          <div class="stat"><b>До 10 наград</b><span>включая фикс. денежную</span></div>
+          <div class="stat"><b>Firebase</b><span>данные и админ-регистрация</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="section-head">
+        <div>
+          <h2>Что умеет приложение</h2>
+          <p class="hint">Ключевой функционал для мотивации, контроля и коммуникации внутри точки.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="feat">
+          <div class="ic" aria-hidden="true">🧩</div>
+          <h3>Ежедневные задачи</h3>
+          <p>Сотрудник отмечает выполнение, получает баллы. Задачи живут сутки и автоматически “сбрасываются”.</p>
+        </div>
+        <div class="feat">
+          <div class="ic" aria-hidden="true">🏆</div>
+          <h3>Рейтинг и турнирная таблица</h3>
+          <p>Точки соревнуются между собой: видно рейтинг своей точки и вклад конкретного сотрудника.</p>
+        </div>
+        <div class="feat">
+          <div class="ic" aria-hidden="true">🎁</div>
+          <h3>Уровни и награды</h3>
+          <p>Баллы копятся, пользователь растёт в уровнях. При переходе на новый уровень — награда на выбор.</p>
+        </div>
+
+        <div class="feat">
+          <div class="ic" aria-hidden="true">📰</div>
+          <h3>Новости с изображениями</h3>
+          <p>Публикации от ЛПР: название, кратко/полно, до 2 картинок, срок показа и видимость.</p>
+        </div>
+        <div class="feat">
+          <div class="ic" aria-hidden="true">💬</div>
+          <h3>Чат с ЛПР</h3>
+          <p>Прямая коммуникация: вопросы по задачам, уточнения, быстрые объявления.</p>
+        </div>
+        <div class="feat">
+          <div class="ic" aria-hidden="true">🛡️</div>
+          <h3>Простая админ-модель</h3>
+          <p>Регистрация и управление профилями через Firebase: сотрудники, ЛПР и точки.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREENSHOTS -->
+    <section id="screens">
+      <div class="section-head">
+        <div>
+          <h2>Скриншоты и описание экранов</h2>
+          <p class="hint">Замените изображения на ваши реальные скрины. Под каждым блоком — смысл и польза экрана.</p>
+        </div>
+      </div>
+
+      <div class="shots-grid">
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-rating.png" alt="Турнирная таблица точек" />
+          </div>
+          <div>
+            <h3>Турнирная таблица точек</h3>
+            <ul>
+              <li>Показывает рейтинг всех точек и место вашей точки.</li>
+              <li>Мотивирует через “соревнование филиалов”.</li>
+              <li>Прозрачно: видно, сколько очков у каждой точки.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">Рейтинг</span>
+              <span class="tag">Соревнование</span>
+              <span class="tag">Прозрачность</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-tasks.png" alt="Экран задач: выполненные/невыполненные и баллы" />
+          </div>
+          <div>
+            <h3>Задачи на день</h3>
+            <ul>
+              <li>Ежедневный список обязанностей от ЛПР.</li>
+              <li>Статус выполнения (выполнено/не выполнено) и баллы.</li>
+              <li>Отдельные задачи могут быть “важными” и выделяться.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">Ежедневный цикл</span>
+              <span class="tag">Баллы</span>
+              <span class="tag">Контроль</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-profile.png" alt="Профиль сотрудника: баллы, рейтинг точки, уровень" />
+          </div>
+          <div>
+            <h3>Профиль сотрудника</h3>
+            <ul>
+              <li>Баллы сотрудника и рейтинг точки.</li>
+              <li>Текущий уровень и сколько осталось до следующего.</li>
+              <li>Новости/карточки — как “лента полезного” для персонала.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">Прогресс</span>
+              <span class="tag">Вовлечение</span>
+              <span class="tag">Понятная мотивация</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-levels.png" alt="Экран уровней: текущий уровень и следующий" />
+          </div>
+          <div>
+            <h3>Уровни</h3>
+            <ul>
+              <li>10 уровней, баллы не сбрасываются — рост “в долгую”.</li>
+              <li>Можно показывать прогресс по баллам и (при необходимости) по дням.</li>
+              <li>ЛПР задаёт пороги или выбирает “по умолчанию”.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">10 уровней</span>
+              <span class="tag">Долгосрочно</span>
+              <span class="tag">Настройки ЛПР</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-reward.png" alt="Награда: сертификат на кофе/статус ожидания" />
+          </div>
+          <div>
+            <h3>Награды</h3>
+            <ul>
+              <li>При достижении уровня — выбор награды (подарок, сертификат и т.д.).</li>
+              <li>Экран статуса: “выбрана и ожидает получения”.</li>
+              <li>Пул наград: 4–10, одна фиксировано денежная, остальные задаёт ЛПР.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">Выбор награды</span>
+              <span class="tag">Подтверждение</span>
+              <span class="tag">Гибкий пул</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="img">
+            <img src="images/screen-news.png" alt="Новость: новый вкус круассана" />
+          </div>
+          <div>
+            <h3>Новости</h3>
+            <ul>
+              <li>Объявления от ЛПР: акции, новые продукты, стандарты сервиса.</li>
+              <li>Картинки в новости (до 2) — чтобы персонал быстрее “схватывал”.</li>
+              <li>Срок отображения и видимость: всем или только сотрудникам точки.</li>
+            </ul>
+            <div class="tagrow">
+              <span class="tag">Коммуникация</span>
+              <span class="tag">2 изображения</span>
+              <span class="tag">Срок показа</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <p class="hint" style="margin:12px 4px 0;">
+        Подсказка: добавляйте новые карточки “shot-card” — это самый удобный формат “скрин + описание”.
+      </p>
+    </section>
+
+    <!-- ROLES -->
+    <section id="roles">
+      <div class="section-head">
+        <div>
+          <h2>Два типа пользователей</h2>
+          <p class="hint">Сотрудник видит задачи/прогресс, ЛПР управляет обязанностями, баллами и наградами.</p>
+        </div>
+      </div>
+
+      <div class="roles">
+        <div class="role">
+          <div class="badge">👩‍🍳 Сотрудник точки ПиК</div>
+          <p>Получает информацию и выполняет задачи. Не изменяет базу данных (кроме сообщений в чат).</p>
+          <ul>
+            <li>Новости</li>
+            <li>Чат с ЛПР</li>
+            <li>Задачи и отметка выполнения</li>
+            <li>Рейтинг и турнирная таблица</li>
+            <li>Уровни и прогресс</li>
+            <li>Награды и история полученных</li>
+          </ul>
+        </div>
+
+        <div class="role">
+          <div class="badge">🧑‍💼 ЛПР</div>
+          <p>Создаёт и редактирует должностные обязанности, управляет баллами/уровнями/наградами, общается с командой.</p>
+          <ul>
+            <li>Создание задач для должностей</li>
+            <li>Ежедневное обновление задач</li>
+            <li>Проверка выполнения и возможность “отнять” баллы</li>
+            <li>Настройка порогов уровней</li>
+            <li>Управление наградами</li>
+            <li>Чаты с сотрудниками точки</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how">
+      <div class="section-head">
+        <div>
+          <h2>Как это работает в жизни</h2>
+          <p class="hint">Простой цикл “задачи → выполнение → баллы → уровни → награды” + соревнование точек.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <h4>ЛПР ставит задачи</h4>
+          <p>Ежедневно формирует обязанности по должностям и задаёт стоимость в баллах.</p>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <h4>Сотрудник выполняет</h4>
+          <p>Отмечает выполнение в приложении, видит прогресс и список дел на смену.</p>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <h4>Начисляются баллы</h4>
+          <p>Баллы копятся у сотрудника и формируют вклад в рейтинг точки.</p>
+        </div>
+        <div class="step">
+          <div class="n">4</div>
+          <h4>Уровни и награды</h4>
+          <p>При достижении уровня — выбор награды. Результат виден всем и мотивирует команду.</p>
+        </div>
+      </div>
+    </section>
+
+	  </main>
+	</body>
+	</html>
